@@ -1,9 +1,8 @@
 # Root .gitignore
 node_modules/
-.env
 *.env
-.env.*
 backend/.env
 frontend/.env
 dist/
 build/
+config.bat
