@@ -2,12 +2,11 @@
   "name": "backend",
   "version": "1.0.0",
   "main": "index.js",
-  "scripts": {
-    "test": "jest --runInBand",
-    "dev": "node init && ts-node-dev --respawn --transpile-only src/server.ts",
-    "build": "node init && tsc",
-    "start": "node init && node dist/server.js"
-  },
+ "scripts": {
+  "dev": "ts-node-dev --respawn --transpile-only src/server.ts",
+  "build": "tsc",
+  "start": "node dist/server.js"
+},
   "keywords": [],
   "author": "",
   "license": "ISC",
