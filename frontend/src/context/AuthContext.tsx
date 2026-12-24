@@ -1,22 +1,9 @@
 "use client"
 
 import type React from "react"
-import { createContext, useContext, useState, useEffect, type ReactNode } from "react"
+import { useState, useEffect, type ReactNode } from "react"
 import type { User } from "../types"
-
-interface AuthContextType {
-  user: User | null
-   accessToken: string | null
-  setAccessToken: (token: string | null) => void
-  refreshAccessToken: () => Promise<string | null>
-  fetchWithAuth: (url: string, options?: RequestInit) => Promise<Response>
-  isLoading: boolean
-  login: (email: string, password: string) => Promise<void>
-  signup: (username: string,email: string, password: string) => Promise<void>
-  logout: () => void
-}
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined)
+import { AuthContext } from "./auth-context"
 
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null)
@@ -55,9 +42,10 @@ const login = async (email: string, password: string) => {
     setUser(data.user);
     localStorage.setItem("accessToken", data.accessToken);
     localStorage.setItem("user", JSON.stringify(data.user));
-  } catch (error: any) {
-    console.error("Login error:", error.message);
-    throw new Error(error.message || "Login failed");
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "Login failed"
+    console.error("Login error:", message)
+    throw new Error(message)
   }
 };
 
@@ -80,19 +68,31 @@ const signup = async (username: string, email: string, password: string) => {
     setUser(data.user);
     localStorage.setItem("accessToken", data.accessToken);
     localStorage.setItem("user", JSON.stringify(data.user));
-  } catch (error: any) {
-    console.error("Signup error:", error.message);
-    throw new Error(error.message || "Signup failed");
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "Signup failed"
+    console.error("Signup error:", message)
+    throw new Error(message)
   }
 };
 
 
-  const logout = () => {
-    setUser(null)
-    setAccessToken(null)
-    localStorage.removeItem("accessToken")
-    localStorage.removeItem("refreshToken")
-    localStorage.removeItem("user")
+  const logout = async () => {
+    try {
+      const response = await fetchWithAuth(`${import.meta.env.VITE_API_URL}/auth/logout`, {
+        method: "POST",
+      })
+      if (!response.ok) {
+        throw new Error(`Logout failed with status ${response.status}`)
+      }
+    } catch (error) {
+      console.error("Logout request failed:", error)
+    } finally {
+      setUser(null)
+      setAccessToken(null)
+      localStorage.removeItem("accessToken")
+      localStorage.removeItem("refreshToken")
+      localStorage.removeItem("user")
+    }
   }
 
  const refreshAccessToken = async (): Promise<string | null> => {
@@ -155,14 +155,8 @@ const signup = async (username: string, email: string, password: string) => {
   }
 
   return (
-    <AuthContext.Provider value={{ user, accessToken, setAccessToken, refreshAccessToken, fetchWithAuth, isLoading, login, signup, logout }}>
+    <AuthContext.Provider value={{ user, setUser, accessToken, setAccessToken, refreshAccessToken, fetchWithAuth, isLoading, login, signup, logout }}>
       {children}
     </AuthContext.Provider>
   )
-}
-
-export const useAuth = () => {
-  const context = useContext(AuthContext)
-  if (!context) throw new Error("useAuth must be used within AuthProvider")
-  return context
 }

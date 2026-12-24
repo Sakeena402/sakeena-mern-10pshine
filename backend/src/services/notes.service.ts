@@ -1,4 +1,19 @@
 import Note from "../models/Note"
+import type { SortOrder } from "mongoose"
+
+export type NoteSort = "newest" | "oldest" | "alphabetical"
+
+export interface NoteListFilters {
+  q?: string
+  tags?: string[]
+  archived?: boolean
+  trashed?: boolean
+  pinned?: boolean
+  favorite?: boolean
+  page?: number
+  limit?: number
+  sort?: NoteSort
+}
 
 export class NotesService {
   // async listNotes(
@@ -49,7 +64,7 @@ export class NotesService {
   //   }
   // }
 
-  async listNotes(userId: string, filters: any) {
+  async listNotes(userId: string, filters: NoteListFilters) {
   const query: any = { owner: userId };
 
   if (filters.q) {
@@ -60,21 +75,47 @@ export class NotesService {
     query.tags = { $all: filters.tags }; // 🔍 filter by all given tags
   }
 
-  if (filters.archived !== undefined) query.archived = filters.archived;
-  if (filters.trashed !== undefined) query.trashed = filters.trashed;
-  if (filters.pinned !== undefined) query.pinned = filters.pinned;
+  if (filters.archived !== undefined) {
+    query.archived = filters.archived;
+  } else if (filters.trashed !== true) {
+    query.archived = false;
+  }
 
-  const page = filters.page || 1;
-  const limit = filters.limit || 10;
+  if (filters.trashed !== undefined) {
+    query.trashed = filters.trashed;
+  } else {
+    query.trashed = false;
+  }
+
+  if (filters.pinned !== undefined) query.pinned = filters.pinned;
+  if (filters.favorite !== undefined) query.favorite = filters.favorite;
+
+  const page = Number.isInteger(filters.page) && filters.page! > 0 ? filters.page! : 1;
+  const limit =
+    Number.isInteger(filters.limit) && filters.limit! > 0
+      ? Math.min(filters.limit!, 100)
+      : 12;
   const skip = (page - 1) * limit;
 
-  const notes = await Note.find(query)
-    .sort({ updatedAt: -1 })
-    .skip(skip)
-    .limit(limit);
+  const sort: Record<string, SortOrder> =
+    filters.sort === "alphabetical"
+      ? { title: 1 as const, updatedAt: -1 as const }
+      : filters.sort === "oldest"
+        ? { updatedAt: 1 as const }
+        : { updatedAt: -1 as const };
 
-  const total = await Note.countDocuments(query);
-  return { notes, total, page, limit };
+  const [notes, total, availableTags] = await Promise.all([
+    Note.find(query).sort(sort).skip(skip).limit(limit),
+    Note.countDocuments(query),
+    Note.distinct("tags", { owner: userId, archived: false, trashed: false }),
+  ]);
+  return {
+    notes,
+    total,
+    page,
+    limit,
+    availableTags: availableTags.filter((tag): tag is string => typeof tag === "string").sort(),
+  };
 }
 
   async getNote(noteId: string, userId: string) {
@@ -160,12 +201,60 @@ export class NotesService {
     return note
   }
 
+  async setNotePinned(noteId: string, userId: string, pinned: boolean) {
+    const note = await Note.findOne({ _id: noteId, owner: userId })
+    if (!note) {
+      throw { status: 404, message: "Note not found" }
+    }
+
+    note.pinned = pinned
+    note.lastEditedAt = new Date()
+    await note.save()
+    return note
+  }
+
+  async setNoteFavorite(noteId: string, userId: string, favorite: boolean) {
+    const note = await Note.findOne({ _id: noteId, owner: userId })
+    if (!note) {
+      throw { status: 404, message: "Note not found" }
+    }
+
+    note.favorite = favorite
+    note.lastEditedAt = new Date()
+    await note.save()
+    return note
+  }
+
+  async duplicateNote(noteId: string, userId: string) {
+    const source = await Note.findOne({ _id: noteId, owner: userId })
+    if (!source) {
+      throw { status: 404, message: "Note not found" }
+    }
+
+    const duplicate = new Note({
+      owner: userId,
+      title: `${source.title || "Untitled Note"} (copy)`,
+      content: source.content,
+      plainText: source.plainText,
+      bgColor: source.bgColor,
+      tags: source.tags,
+      favorite: false,
+      pinned: false,
+      pinEnabled: false,
+      archived: false,
+      trashed: false,
+    })
+
+    await duplicate.save()
+    return duplicate
+  }
+
   async setNotePin(noteId: string, userId: string, pinCode?: string, enable?: boolean) {
   const note = await Note.findOne({ _id: noteId, owner: userId }).select("+pinCode")
   if (!note) throw { status: 404, message: "Note not found" }
 
   if (enable) {
-    if (!pinCode || pinCode.length !== 4) {
+    if (!pinCode || !/^\d{4}$/.test(pinCode)) {
       throw { status: 400, message: "PIN must be a 4-digit number" }
     }
     note.pinCode = pinCode

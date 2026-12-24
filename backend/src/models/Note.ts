@@ -58,6 +58,7 @@ interface INote extends Document {
   plainText: string;
   bgColor: string;
   tags: string[];
+  favorite: boolean;
   pinned: boolean;
   pinEnabled: boolean;
   pinCode?: string;
@@ -77,6 +78,7 @@ const noteSchema = new Schema<INote>(
     plainText: { type: String, default: "" },
     bgColor: { type: String, default: "#fef5e7" },
     tags: { type: [String], default: [] },
+    favorite: { type: Boolean, default: false },
     pinned: { type: Boolean, default: false },
     pinEnabled: { type: Boolean, default: false },
     pinCode: { type: String, select: false },
@@ -91,7 +93,7 @@ const noteSchema = new Schema<INote>(
 );
 
 // ✅ Basic filters for performance
-noteSchema.index({ owner: 1, trashed: 1, archived: 1, pinned: 1 });
+noteSchema.index({ owner: 1, trashed: 1, archived: 1, pinned: 1, favorite: 1 });
 
 // ✅ Safe text index — exclude 'tags' array
 noteSchema.index({

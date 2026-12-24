@@ -9,13 +9,21 @@ export interface INote {
   createdAt: string
   updatedAt: string
   bgColor?: string
-  pinEnabled?: boolean        
-  pinCode?: string            
+  favorite?: boolean
+  pinned?: boolean
+  pinEnabled?: boolean
+  archived?: boolean
+  trashed?: boolean
 }
 
 export interface User {
-  id: string
+  _id: string
   email: string
-  name: string
+  username: string
   profileImage?: string | null
+  createdAt?: string
+  preferences?: {
+    theme: "light" | "dark"
+    defaultNoteBg: string
+  }
 }
