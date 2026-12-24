@@ -31,7 +31,7 @@
 //   return { request }
 // }
 "use client";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "./useAuth";
 
 export const useApi = () => {
   const { fetchWithAuth } = useAuth();

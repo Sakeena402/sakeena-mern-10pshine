@@ -7,6 +7,7 @@ import SignupPage from "./pages/SignupPage"
 import NotesPage from "./pages/NotesPage"
 import EditorPage from "./pages/EditorPage"
 import ProfilePage from "./pages/ProfilePage"
+import ForgotPasswordPage from "./pages/ForgotPasswordPage"
 import PublicRoute from "./components/PublicRoute"
 
 const queryClient = new QueryClient()
@@ -27,6 +28,14 @@ export default function App() {
             <SignupPage />
           </PublicRoute>
         } />
+            <Route
+              path="/forgot-password"
+              element={
+                <PublicRoute>
+                  <ForgotPasswordPage />
+                </PublicRoute>
+              }
+            />
             
             <Route
               path="/notes"
@@ -53,6 +62,7 @@ export default function App() {
               }
             />
             <Route path="/" element={<Navigate to="/notes" replace />} />
+            <Route path="*" element={<Navigate to="/notes" replace />} />
           </Routes>
         </Router>
       </AuthProvider>

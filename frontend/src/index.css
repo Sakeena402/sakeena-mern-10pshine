@@ -1,50 +1,101 @@
 @import "tailwindcss";
-@import "quill/dist/quill.snow.css";
 
 @theme inline {
-  --color-primary: #8b7355;
-  --color-primary-light: #a0826d;
-  --color-primary-dark: #6b5344;
-  --color-accent: #d4a574;
-  --color-accent-light: #e8c4a0;
-  --color-background: #fefdfb;
-  --color-surface: #f5f3f0;
-  --color-surface-dark: #e8e5e0;
-  --color-text: #3d3d3d;
-  --color-text-light: #6b6b6b;
-  --color-text-lighter: #9b9b9b;
-  --color-border: #e0ddd8;
-  --color-error: #d32f2f;
-  --color-success: #388e3c;
-  --font-sans: "Inter", "Inter Fallback";
-  --font-serif: "Merriweather", "Merriweather Fallback";
-  --radius: 0.5rem;
+  --color-canvas: var(--app-canvas);
+  --color-surface: var(--app-surface);
+  --color-surface-muted: var(--app-surface-muted);
+  --color-line: var(--app-line);
+  --color-ink: var(--app-ink);
+  --color-muted: var(--app-muted);
+  --color-accent: var(--app-accent);
+  --color-accent-hover: var(--app-accent-hover);
+  --color-accent-soft: var(--app-accent-soft);
+  --color-danger: var(--app-danger);
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --radius-card: 1rem;
+}
+
+:root {
+  color-scheme: light;
+  --app-canvas: #f8f9fc;
+  --app-surface: #ffffff;
+  --app-surface-muted: #f3f5f9;
+  --app-line: #e6e9f0;
+  --app-ink: #20212a;
+  --app-muted: #777b8a;
+  --app-accent: #635bff;
+  --app-accent-hover: #5148eb;
+  --app-accent-soft: #eeedff;
+  --app-danger: #c43d4d;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --app-canvas: #15161b;
+  --app-surface: #1d1f26;
+  --app-surface-muted: #252832;
+  --app-line: #30333d;
+  --app-ink: #f1f2f7;
+  --app-muted: #a0a4b3;
+  --app-accent: #938bff;
+  --app-accent-hover: #aaa4ff;
+  --app-accent-soft: #302d50;
+  --app-danger: #ff7d8b;
 }
 
 * {
-  @apply border-[--color-border];
+  box-sizing: border-box;
+  border-color: var(--app-line);
+}
+
+html {
+  min-width: 320px;
+  min-height: 100%;
+  background: var(--app-canvas);
 }
 
 body {
-  @apply bg-[--color-background] text-[--color-text] font-sans;
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--app-canvas);
+  color: var(--app-ink);
+  font-family: inherit;
 }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  @apply font-serif font-bold text-[--color-text];
-}
-
-button {
-  @apply transition-colors duration-200;
-}
-
+button,
 input,
-textarea {
-  @apply bg-[--color-surface] border border-[--color-border] rounded-[--radius]
-         px-3 py-2 text-[--color-text] placeholder-[--color-text-lighter]
-         focus:outline-none focus:ring-2 focus:ring-[--color-primary];
+textarea,
+select {
+  font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--app-accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  color: var(--app-ink);
+  background: var(--app-accent-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

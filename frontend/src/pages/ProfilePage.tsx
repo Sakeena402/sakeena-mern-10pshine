@@ -1,134 +1,119 @@
-"use client"
-
+import { useQuery } from "@tanstack/react-query"
+import { CalendarDays, Mail, ShieldCheck, UserRound } from "lucide-react"
 import { useNavigate } from "react-router-dom"
-import { useAuth } from "../context/AuthContext"
-import Sidebar from "../components/Sidebar"
-import TopBar from "../components/TopBar"
-import Button from "../components/Button"
-import { ArrowLeft, Mail, User, Calendar, Shield } from "lucide-react"
+import AppShell from "../components/AppShell"
+import { useApi } from "../hooks/useApi"
+import { useAuth } from "../hooks/useAuth"
 
 export default function ProfilePage() {
   const { user } = useAuth()
+  const { request } = useApi()
   const navigate = useNavigate()
-  const [searchTerm, setSearchTerm] = React.useState("")
-
-  const joinDate = new Date().toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
+  const { data: profile, isLoading, error } = useQuery({
+    queryKey: ["profile"],
+    queryFn: async () => {
+      const response = await request("/users/me")
+      if (!response.user) throw new Error("Profile response was not in the expected format.")
+      return response.user
+    },
   })
-    const defaultAvatar =
-    "https://cdn-icons-png.flaticon.com/512/3135/3135715.png"
+
+  const account = profile ?? user
+  const joined = account?.createdAt ? new Date(account.createdAt) : null
+  const readableJoinDate =
+    joined && !Number.isNaN(joined.valueOf())
+      ? joined.toLocaleDateString(undefined, { month: "long", year: "numeric" })
+      : "Not available"
 
   return (
-    <div className="flex h-screen bg-gray-50  ">
-      <Sidebar activeSection="profile" onSectionChange={() => {}} />
+    <AppShell
+      activeSection="profile"
+      onSectionChange={(section) => navigate(`/notes?section=${encodeURIComponent(section)}`)}
+      searchTerm=""
+      onSearchChange={() => undefined}
+      tags={[]}
+      onCreateNote={() => navigate("/notes/new")}
+      showSearch={false}
+    >
+      <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
+        <header className="mb-8">
+          <p className="text-sm font-medium text-accent">Account</p>
+          <h1 className="mt-1 text-3xl font-semibold tracking-tight text-ink">Profile</h1>
+          <p className="mt-2 text-sm text-muted">Your account information and workspace preferences.</p>
+        </header>
 
-      {/* Main Content */}
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <TopBar searchTerm={searchTerm} onSearchChange={setSearchTerm} />
+        {error && (
+          <div role="alert" className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            Could not refresh your profile. Showing saved account details where available.
+          </div>
+        )}
 
-        {/* Content Area */}
-        <main className="flex-1 overflow-y-auto">
-          <div className="px-8 py-8 max-w-2xl">
-            {/* Header */}
-            <div className="flex items-center gap-4 mb-8">
-              <button onClick={() => navigate("/notes")} className="p-2 hover:bg-gray-200 rounded-lg transition-colors">
-                <ArrowLeft size={24} className="text-gray-700" />
-              </button>
-              <h1 className="text-3xl font-serif font-bold text-gray-900">Profile</h1>
-            </div>
-
-             {/* Profile Card */}
-            <div className="bg-white/80  backdrop-blur-sm rounded-2xl shadow-lg border border-amber-100 p-8 mb-10">
-              {/* Avatar */}
-              <div className="flex justify-center mb-8">
-                <div className="relative w-28 h-28 rounded-full overflow-hidden border-4 border-amber-400 shadow-md">
-                  <img
-                    src={defaultAvatar}
-                    alt="Profile Avatar"
-                    className="w-full h-full object-cover"
-                  />
-                </div>
+        <section className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
+          <div className="flex flex-col gap-5 border-b border-line bg-surface-muted/60 p-5 sm:flex-row sm:items-center sm:p-7">
+            {account?.profileImage ? (
+              <img src={account.profileImage} alt="" className="size-16 rounded-2xl object-cover" />
+            ) : (
+              <div className="grid size-16 place-items-center rounded-2xl bg-accent-soft text-accent">
+                <UserRound size={28} />
               </div>
+            )}
+            <div className="min-w-0">
+              <h2 className="truncate text-xl font-semibold text-ink">{account?.username || "Your account"}</h2>
+              <p className="mt-1 truncate text-sm text-muted">{account?.email || "Email unavailable"}</p>
+            </div>
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-medium text-muted sm:ml-auto">
+              <ShieldCheck size={14} />
+              Protected account
+            </span>
+          </div>
 
-              {/* User Info */}
-              <div className="space-y-6">
-                {/* Name */}
-                <div className="border-b border-gray-200 pb-6">
-                  <div className="flex items-center gap-3 mb-2">
-                    <User size={20} className="text-amber-700" />
-                    <label className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
-                      Full Name
-                    </label>
-                  </div>
-                  <p className="text-lg text-gray-900 font-medium ml-8">
-                    {user?.name || "No name available"}
-                  </p>
-                </div>
-
-                {/* Email */}
-                <div className="border-b border-gray-200 pb-6">
-                  <div className="flex items-center gap-3 mb-2">
-                    <Mail size={20} className="text-amber-700" />
-                    <label className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
-                      Email Address
-                    </label>
-                  </div>
-                  <p className="text-lg text-gray-900 font-medium ml-8">
-                    {user?.email || "No email available"}
-                  </p>
-                </div>
-
-                {/* User ID */}
-                <div className="border-b border-gray-200 pb-6">
-                  <div className="flex items-center gap-3 mb-2">
-                    <Shield size={20} className="text-amber-700" />
-                    <label className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
-                      User ID
-                    </label>
-                  </div>
-                  <p className="text-sm font-mono text-gray-700 ml-8">
-                    {user?.id || "N/A"}
-                  </p>
-                </div>
-
-                {/* Join Date */}
-                <div>
-                  <div className="flex items-center gap-3 mb-2">
-                    <Calendar size={20} className="text-amber-700" />
-                    <label className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
-                      Member Since
-                    </label>
-                  </div>
-                  <p className="text-lg text-gray-900 font-medium ml-8">
-                    {joinDate}
-                  </p>
-                </div>
+          <div className="grid gap-px bg-line sm:grid-cols-2">
+            <div className="flex items-start gap-3 bg-surface p-5 sm:p-6">
+              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
+                <UserRound size={17} />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-muted">Username</p>
+                <p className="mt-1 truncate text-sm font-medium text-ink">{account?.username || "Not available"}</p>
               </div>
             </div>
-
-            {/* Account Settings */}
-            <div className="bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg border border-gray-100 p-8">
-              <h2 className="text-xl font-serif font-bold text-gray-900 mb-6">
-                Account Settings
-              </h2>
-              <div className="space-y-4">
-                <Button className="w-full bg-amber-600 hover:bg-amber-700 text-white font-medium py-2.5 rounded-lg transition-colors shadow-md">
-                  Change Password
-                </Button>
-                <Button className="w-full bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium py-2.5 rounded-lg transition-colors shadow-md">
-                  Notification Preferences
-                </Button>
-                <Button className="w-full bg-red-500 hover:bg-red-600 text-white font-medium py-2.5 rounded-lg transition-colors shadow-md">
-                  Delete Account
-                </Button>
+            <div className="flex items-start gap-3 bg-surface p-5 sm:p-6">
+              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
+                <Mail size={17} />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-muted">Email address</p>
+                <p className="mt-1 truncate text-sm font-medium text-ink">{account?.email || "Not available"}</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3 bg-surface p-5 sm:p-6">
+              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
+                <CalendarDays size={17} />
+              </span>
+              <div>
+                <p className="text-xs font-medium text-muted">Member since</p>
+                <p className="mt-1 text-sm font-medium text-ink">{isLoading ? "Loading…" : readableJoinDate}</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3 bg-surface p-5 sm:p-6">
+              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
+                <ShieldCheck size={17} />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-muted">Account ID</p>
+                <p className="mt-1 truncate font-mono text-xs text-ink">{account?._id || "Not available"}</p>
               </div>
             </div>
           </div>
-        </main>
+        </section>
+
+        <section className="mt-6 rounded-2xl border border-line bg-surface p-5 sm:p-6">
+          <h2 className="text-base font-semibold text-ink">Appearance</h2>
+          <p className="mt-1 text-sm text-muted">
+            Choose light or dark mode from the sidebar. Your preference syncs with your account.
+          </p>
+        </section>
       </div>
-    </div>
+    </AppShell>
   )
 }
-import React from "react"

@@ -19,12 +19,12 @@ export default function Button({
   ...props
 }: ButtonProps) {
   const baseStyles =
-    "font-medium rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center"
+    "inline-flex items-center justify-center rounded-xl font-medium transition-all duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
 
   const variantStyles = {
-    primary: "bg-amber-700 text-white hover:bg-amber-800 active:bg-amber-900 shadow-sm hover:shadow-md",
-    secondary: "bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200",
-    outline: "border border-gray-300 text-gray-700 hover:bg-gray-50 active:bg-gray-100",
+    primary: "bg-accent text-white shadow-sm hover:bg-accent-hover",
+    secondary: "border border-line bg-accent-soft text-accent hover:brightness-95",
+    outline: "border border-line bg-surface text-ink hover:bg-surface-muted",
   }
 
   const sizeStyles = {

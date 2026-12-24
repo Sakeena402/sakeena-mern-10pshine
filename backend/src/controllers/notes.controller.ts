@@ -36,18 +36,28 @@ export const listNotes = async (req: AuthRequest, res: Response) => {
       return res.status(401).json({ success: false, message: "Not authenticated" });
     }
 
+    const rawTags =
+      req.query.tags === undefined
+        ? undefined
+        : Array.isArray(req.query.tags)
+          ? req.query.tags
+          : [req.query.tags]
+    const tags = rawTags
+      ?.filter((tag): tag is string => typeof tag === "string")
+      .flatMap((tag) => tag.split(","))
+
     const filters = {
       q: req.query.q as string,
-      tags: req.query.tags
-        ? (Array.isArray(req.query.tags)
-            ? req.query.tags
-            : (req.query.tags as string).split(","))
-        : undefined,
+      tags,
       archived: req.query.archived ? req.query.archived === "true" : undefined,
       trashed: req.query.trashed ? req.query.trashed === "true" : undefined,
       pinned: req.query.pinned ? req.query.pinned === "true" : undefined,
+      favorite: req.query.favorite ? req.query.favorite === "true" : undefined,
       page: req.query.page ? Number.parseInt(req.query.page as string) : 1,
       limit: req.query.limit ? Number.parseInt(req.query.limit as string) : 10,
+      sort: ["newest", "oldest", "alphabetical"].includes(req.query.sort as string)
+        ? (req.query.sort as "newest" | "oldest" | "alphabetical")
+        : "newest",
     };
 
     // ✅ pass tags and q (search text) to your service
@@ -164,6 +174,64 @@ export const restoreNote = async (req: AuthRequest, res: Response) => {
   }
 }
 
+export const setNotePinned = async (req: AuthRequest, res: Response) => {
+  try {
+    if (!req.user) {
+      return res.status(401).json({ success: false, message: "Not authenticated" })
+    }
+
+    if (typeof req.body.pinned !== "boolean") {
+      return res.status(400).json({ success: false, message: "Pinned must be a boolean" })
+    }
+
+    const note = await notesService.setNotePinned(req.params.id, req.user.id, req.body.pinned)
+    return res.status(200).json({ success: true, note })
+  } catch (error: any) {
+    logger.error("Update note pinned status error:", error)
+    return res.status(error.status || 500).json({
+      success: false,
+      message: error.message || "Failed to update pinned status",
+    })
+  }
+}
+
+export const setNoteFavorite = async (req: AuthRequest, res: Response) => {
+  try {
+    if (!req.user) {
+      return res.status(401).json({ success: false, message: "Not authenticated" })
+    }
+
+    if (typeof req.body.favorite !== "boolean") {
+      return res.status(400).json({ success: false, message: "Favorite must be a boolean" })
+    }
+
+    const note = await notesService.setNoteFavorite(req.params.id, req.user.id, req.body.favorite)
+    return res.status(200).json({ success: true, note })
+  } catch (error: any) {
+    logger.error("Update note favorite status error:", error)
+    return res.status(error.status || 500).json({
+      success: false,
+      message: error.message || "Failed to update favorite status",
+    })
+  }
+}
+
+export const duplicateNote = async (req: AuthRequest, res: Response) => {
+  try {
+    if (!req.user) {
+      return res.status(401).json({ success: false, message: "Not authenticated" })
+    }
+
+    const note = await notesService.duplicateNote(req.params.id, req.user.id)
+    return res.status(201).json({ success: true, note })
+  } catch (error: any) {
+    logger.error("Duplicate note error:", error)
+    return res.status(error.status || 500).json({
+      success: false,
+      message: error.message || "Failed to duplicate note",
+    })
+  }
+}
 
 export const setNotePin = async (req: AuthRequest, res: Response) => {
   try {
@@ -171,8 +239,10 @@ export const setNotePin = async (req: AuthRequest, res: Response) => {
 
     const { pinCode, enable } = req.body // enable: true/false
     const note = await notesService.setNotePin(req.params.id, req.user.id, pinCode, enable)
+    const noteResponse = note.toObject()
+    delete noteResponse.pinCode
 
-    res.status(200).json({ success: true, note })
+    res.status(200).json({ success: true, note: noteResponse })
   } catch (error: any) {
     res.status(error.status || 500).json({
       success: false,
@@ -187,8 +257,10 @@ export const unlockNote = async (req: AuthRequest, res: Response) => {
 
     const { pinCode } = req.body
     const note = await notesService.unlockNote(req.params.id, req.user.id, pinCode)
+    const noteResponse = note.toObject()
+    delete noteResponse.pinCode
 
-    res.status(200).json({ success: true, note })
+    res.status(200).json({ success: true, note: noteResponse })
   } catch (error: any) {
     res.status(error.status || 500).json({
       success: false,
