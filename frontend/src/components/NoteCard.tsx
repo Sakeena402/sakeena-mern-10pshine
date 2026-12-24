@@ -131,7 +131,7 @@
 "use client"
 
 import { useNavigate } from "react-router-dom"
-import { Trash2, Pin, Lock } from "lucide-react"
+import { Pin, Lock } from "lucide-react"
 import type { INote } from "../types"
 
 interface NoteCardProps {
@@ -139,7 +139,7 @@ interface NoteCardProps {
   onTogglePin?: (noteId: string) => void // 👈 optional prop added
 }
 
-export default function NoteCard({ note }: NoteCardProps) {
+export default function NoteCard({ note, onTogglePin }: NoteCardProps) {
   const navigate = useNavigate()
 
   const handleClick = () => {
@@ -168,14 +168,6 @@ export default function NoteCard({ note }: NoteCardProps) {
           <Lock className="text-gray-500" size={28} />
         </div>
       )}
-
-      {/* Pin Button */}
-      <button
-        className={`absolute top-3 right-3 p-2 rounded-full bg-white shadow-sm text-gray-400 hover:text-amber-600 hover:shadow-md opacity-0 group-hover:opacity-100 transition-all z-20`}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <Pin size={16} />
-      </button>
 
       {/* Title */}
       <h3 className="text-lg font-semibold font-serif text-gray-900 mb-2 group-hover:text-amber-800 transition-colors leading-tight">
@@ -208,16 +200,17 @@ export default function NoteCard({ note }: NoteCardProps) {
         <div className="flex items-center gap-2 text-xs text-gray-400">
           <span>{new Date(note.updatedAt).toLocaleDateString()}</span>
 
-          {/* Trash Button */}
-              <button
-        onClick={(e) => {
-          e.stopPropagation()
-          onTogglePin?.(note._id)
-        }}
-        className="absolute top-3 right-3 p-2 rounded-full bg-white shadow-sm text-gray-400 hover:text-amber-600 hover:shadow-md opacity-0 group-hover:opacity-100 transition-all z-20"
-      >
-        <Pin size={16} />
-      </button>
+          <button
+            type="button"
+            aria-label="Set note PIN"
+            onClick={(e) => {
+              e.stopPropagation()
+              onTogglePin?.(note._id)
+            }}
+            className="absolute top-3 right-3 p-2 rounded-full bg-white shadow-sm text-gray-400 hover:text-amber-600 hover:shadow-md opacity-0 group-hover:opacity-100 transition-all z-20"
+          >
+            <Pin size={16} />
+          </button>
 
         </div>
       </div>

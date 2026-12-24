@@ -268,7 +268,7 @@ export default function Sidebar({ activeSection, onSectionChange }: SidebarProps
         <div className="flex items-center gap-3 px-4 py-3 bg-white rounded-xl mt-3 shadow-md border border-amber-100 hover:shadow-lg transition-all">
           <div className="relative w-10 h-10 rounded-full overflow-hidden border-2 border-amber-600 flex-shrink-0">
             <img
-              src={user?.avatar || defaultAvatar}
+              src={user?.profileImage || defaultAvatar}
               alt="User avatar"
               className="w-full h-full object-cover"
             />

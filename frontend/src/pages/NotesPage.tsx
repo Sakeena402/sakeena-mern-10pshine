@@ -141,7 +141,7 @@ export default function NotesPage() {
   //   return res
   // },
   // })
-const { data: notes = [], isLoading, error } = useQuery({
+const { data: notes = [], isLoading } = useQuery({
   queryKey: ["notes", activeSection], // 👈 add activeSection to refetch when tag changes
   queryFn: async () => {
     // 🧩 Build URL dynamically based on active section

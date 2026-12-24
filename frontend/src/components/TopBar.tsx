@@ -102,7 +102,7 @@ export default function TopBar({ searchTerm, onSearchChange }: TopBarProps) {
             className="relative flex items-center gap-2 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-full px-2.5 py-1 transition-all shadow-sm"
           >
             <img
-              src={user?.avatar || defaultAvatar}
+              src={user?.profileImage || defaultAvatar}
               alt="User avatar"
               className="w-8 h-8 rounded-full object-cover border-2 border-amber-500"
             />

@@ -2,12 +2,7 @@
 
 import type React from "react"
 import { createContext, useContext, useState, useEffect, type ReactNode } from "react"
-
-interface User {
-  id: string
-  email: string
-  name: string
-}
+import type { User } from "../types"
 
 interface AuthContextType {
   user: User | null

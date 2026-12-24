@@ -1,7 +1,7 @@
 
 "use client"
 
-import React, { useRef, useState, useEffect } from "react"
+import { useRef, useState, useEffect } from "react"
 import { useParams, useNavigate } from "react-router-dom"
 import { useQuery, useMutation } from "@tanstack/react-query"
 import { ArrowLeft, Trash2, Save } from "lucide-react"
