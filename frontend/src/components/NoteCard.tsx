@@ -1,226 +1,233 @@
-// // "use client"
-
-// // import { useNavigate } from "react-router-dom"
-// // import { Trash2, Pin } from "lucide-react"
-// // import type { INote } from "../types"
-
-// // interface NoteCardProps {
-// //   note: INote
-// // }
-
-// // export default function NoteCard({ note }: NoteCardProps) {
-// //   const navigate = useNavigate()
-
-// //   const handleClick = () => {
-// //     navigate(`/notes/${note._id}`)
-// //   }
-
-// //   const preview = note.content.replace(/<[^>]*>/g, "").substring(0, 100)
-
-// //   return (
-// //     <div
-// //       onClick={handleClick}
-// //       className="bg-white rounded-lg border border-gray-200 p-6 cursor-pointer hover:shadow-md hover:border-amber-200 transition-all duration-200 group"
-// //     >
-// //       <div className="flex items-start justify-between mb-3">
-// //         <h3 className="text-lg font-serif font-bold text-gray-900 flex-1 group-hover:text-amber-900 transition-colors">
-// //           {note.title}
-// //         </h3>
-// //         <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-// //           <button className="p-1.5 hover:bg-gray-100 rounded transition-colors text-gray-400 hover:text-amber-700">
-// //             <Pin size={16} />
-// //           </button>
-// //           <button className="p-1.5 hover:bg-gray-100 rounded transition-colors text-gray-400 hover:text-red-600">
-// //             <Trash2 size={16} />
-// //           </button>
-// //         </div>
-// //       </div>
-
-// //       <p className="text-gray-600 text-sm mb-4 line-clamp-2">{preview || "No content yet..."}</p>
-
-// //       <div className="flex items-center justify-between">
-// //         <div className="flex gap-2 flex-wrap">
-// //           {note.tags.slice(0, 2).map((tag) => (
-// //             <span key={tag} className="text-xs bg-amber-50 text-amber-700 px-2.5 py-1 rounded-full font-medium">
-// //               {tag}
-// //             </span>
-// //           ))}
-// //           {note.tags.length > 2 && <span className="text-xs text-gray-500 px-2.5 py-1">+{note.tags.length - 2}</span>}
-// //         </div>
-// //         <span className="text-xs text-gray-400">{new Date(note.updatedAt).toLocaleDateString()}</span>
-// //       </div>
-// //     </div>
-// //   )
-// // }
-
-// "use client"
-
-// import { useNavigate } from "react-router-dom"
-// import { Trash2, Pin } from "lucide-react"
-// import type { INote } from "../types"
-
-// interface NoteCardProps {
-//   note: INote
-// }
-
-// export default function NoteCard({ note }: NoteCardProps) {
-//   const navigate = useNavigate()
-
-//   const handleClick = () => {
-//     navigate(`/notes/${note._id}`)
-//   }
-
-//   const preview = note.content.replace(/<[^>]*>/g, "").substring(0, 120)
-
-//   return (
-//     <div
-//       onClick={handleClick}
-//       className="relative group bg-gradient-to-br from-white to-amber-50 border border-gray-200 hover:border-amber-300 rounded-2xl p-5 cursor-pointer shadow-sm hover:shadow-lg transition-all duration-300"
-//     >
-//       {/* Pin Button */}
-//       <button
-//         className={`absolute top-3 right-3 p-2 rounded-full bg-white shadow-sm text-gray-400 hover:text-amber-600 hover:shadow-md opacity-0 group-hover:opacity-100 transition-all`}
-//         onClick={(e) => e.stopPropagation()}
-//       >
-//         <Pin size={16} />
-//       </button>
-
-//       {/* Title */}
-//       <h3 className="text-lg font-semibold font-serif text-gray-900 mb-2 group-hover:text-amber-800 transition-colors leading-tight">
-//         {note.title || "Untitled Note"}
-//       </h3>
-
-//       {/* Preview Text */}
-//       <p className="text-gray-600 text-sm mb-4 line-clamp-3 leading-relaxed">
-//         {preview || "No content yet..."}
-//       </p>
-
-//       {/* Tags and Date */}
-//       <div className="flex items-center justify-between">
-//         <div className="flex gap-2 flex-wrap">
-//           {note.tags.slice(0, 2).map((tag) => (
-//             <span
-//               key={tag}
-//               className="text-xs font-medium bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full"
-//             >
-//               {tag}
-//             </span>
-//           ))}
-//           {note.tags.length > 2 && (
-//             <span className="text-xs text-gray-500 px-2.5 py-1">
-//               +{note.tags.length - 2}
-//             </span>
-//           )}
-//         </div>
-
-//         <div className="flex items-center gap-2 text-xs text-gray-400">
-//           <span>{new Date(note.updatedAt).toLocaleDateString()}</span>
-
-//           {/* Trash Button */}
-//           <button
-//             className="p-1.5 rounded-full hover:bg-red-50 hover:text-red-600 transition-all opacity-0 group-hover:opacity-100"
-//             onClick={(e) => e.stopPropagation()}
-//           >
-//             <Trash2 size={16} />
-//           </button>
-//         </div>
-//       </div>
-//     </div>
-//   )
-// }
-"use client"
-
-import { useNavigate } from "react-router-dom"
-import { Trash2, Pin, Lock } from "lucide-react"
+import { useState, type MouseEvent } from "react"
+import { Link, useNavigate } from "react-router-dom"
+import { motion, useReducedMotion } from "framer-motion"
+import {
+  Archive,
+  Copy,
+  Heart,
+  LockKeyhole,
+  MoreHorizontal,
+  Pin,
+  RotateCcw,
+  Trash2,
+} from "lucide-react"
 import type { INote } from "../types"
+import { useApi } from "../hooks/useApi"
+
+export type NotesView = "grid" | "list"
 
 interface NoteCardProps {
   note: INote
-  onTogglePin?: (noteId: string) => void // 👈 optional prop added
+  view?: NotesView
+  index?: number
+  activeSection?: string
+  onToggleFavorite?: (noteId: string, favorite: boolean) => void
+  onTogglePinned?: (noteId: string, pinned: boolean) => void
+  onTogglePin?: (noteId: string, pinEnabled: boolean) => void
+  onDuplicate?: (noteId: string) => void
+  onArchive?: (noteId: string, archived: boolean) => void
+  onDelete?: (noteId: string) => void
+  onRestore?: (noteId: string) => void
 }
 
-export default function NoteCard({ note }: NoteCardProps) {
+export default function NoteCard({
+  note,
+  view = "grid",
+  index = 0,
+  activeSection = "all",
+  onToggleFavorite,
+  onTogglePinned,
+  onTogglePin,
+  onDuplicate,
+  onArchive,
+  onDelete,
+  onRestore,
+}: NoteCardProps) {
+  const { request } = useApi()
   const navigate = useNavigate()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const reducedMotion = useReducedMotion()
+  const preview = note.content.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()
+  const updatedAt = new Date(note.updatedAt)
+  const isInTrash = activeSection === "trash" || note.trashed
 
-  const handleClick = () => {
-    // if note has PIN enabled, ask for PIN before navigating
-    if (note.pinEnabled) {
-      const enteredPin = prompt("Enter PIN to unlock this note:")
-      if (enteredPin !== note.pinCode) {
-        alert("Incorrect PIN! Access denied.")
-        return
-      }
+  const openNote = async (event: MouseEvent<HTMLAnchorElement>) => {
+    if (!note.pinEnabled) return
+
+    event.preventDefault()
+    const enteredPin = prompt("Enter the 4-digit PIN to continue")
+    if (enteredPin === null) return
+
+    try {
+      await request(`/notes/${note._id}/unlock`, {
+        method: "POST",
+        body: JSON.stringify({ pinCode: enteredPin }),
+      })
+      navigate(`/notes/${note._id}`)
+    } catch (error) {
+      console.error("Could not unlock note:", error)
+      alert("The PIN was incorrect or the note could not be opened.")
     }
-
-    navigate(`/notes/${note._id}`)
   }
 
-  const preview = note.content.replace(/<[^>]*>/g, "").substring(0, 120)
+  const menuAction = (action?: () => void) => {
+    setMenuOpen(false)
+    action?.()
+  }
 
   return (
-    <div
-      onClick={handleClick}
-      className="relative group bg-gradient-to-br from-white to-amber-50 border border-gray-200 hover:border-amber-300 rounded-2xl p-5 cursor-pointer shadow-sm hover:shadow-lg transition-all duration-300"
+    <motion.article
+      initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.22, delay: reducedMotion ? 0 : Math.min(index * 0.025, 0.15) }}
+      className={`group relative min-w-0 overflow-visible rounded-2xl border border-line bg-surface transition duration-200 hover:-translate-y-0.5 hover:border-accent/35 hover:shadow-lg hover:shadow-slate-900/[0.04] ${
+        view === "list" ? "flex items-start gap-4 p-4 sm:items-center" : "flex min-h-52 flex-col p-5"
+      }`}
     >
-      {/* Lock overlay when PIN enabled */}
-      {note.pinEnabled && (
-        <div className="absolute inset-0 bg-gray-100/80 flex items-center justify-center rounded-2xl z-10">
-          <Lock className="text-gray-500" size={28} />
-        </div>
-      )}
-
-      {/* Pin Button */}
-      <button
-        className={`absolute top-3 right-3 p-2 rounded-full bg-white shadow-sm text-gray-400 hover:text-amber-600 hover:shadow-md opacity-0 group-hover:opacity-100 transition-all z-20`}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <Pin size={16} />
-      </button>
-
-      {/* Title */}
-      <h3 className="text-lg font-semibold font-serif text-gray-900 mb-2 group-hover:text-amber-800 transition-colors leading-tight">
-        {note.title || "Untitled Note"}
-      </h3>
-
-      {/* Preview Text */}
-      <p className="text-gray-600 text-sm mb-4 line-clamp-3 leading-relaxed">
-        {preview || "No content yet..."}
-      </p>
-
-      {/* Tags and Date */}
-      <div className="flex items-center justify-between">
-        <div className="flex gap-2 flex-wrap">
-          {note.tags.slice(0, 2).map((tag) => (
-            <span
-              key={tag}
-              className="text-xs font-medium bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full"
+      <div className={`min-w-0 flex-1 ${view === "list" ? "grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]" : ""}`}>
+        <div className="flex min-w-0 items-start gap-3">
+          <div className="min-w-0 flex-1">
+            <Link
+              to={`/notes/${note._id}`}
+              onClick={openNote}
+              className="line-clamp-1 text-[15px] font-semibold tracking-tight text-ink transition hover:text-accent focus-visible:rounded-sm"
             >
-              {tag}
-            </span>
-          ))}
-          {note.tags.length > 2 && (
-            <span className="text-xs text-gray-500 px-2.5 py-1">
-              +{note.tags.length - 2}
-            </span>
-          )}
+              {note.title || "Untitled note"}
+            </Link>
+            <p className="mt-2 line-clamp-3 min-h-[3.75rem] text-sm leading-6 text-muted">
+              {note.pinEnabled ? "PIN-protected note" : preview || "No content yet."}
+            </p>
+          </div>
+          <div className="flex shrink-0 items-center gap-1">
+            {note.pinned && (
+              <span className="grid size-8 place-items-center rounded-lg bg-accent-soft text-accent" title="Pinned">
+                <Pin size={15} />
+              </span>
+            )}
+            {note.pinEnabled && (
+              <span className="grid size-8 place-items-center rounded-lg bg-surface-muted text-muted" title="PIN protected">
+                <LockKeyhole size={15} />
+              </span>
+            )}
+            {onToggleFavorite && (
+              <button
+                type="button"
+                aria-label={note.favorite ? "Remove from favorites" : "Add to favorites"}
+                title={note.favorite ? "Remove from favorites" : "Add to favorites"}
+                onClick={() => onToggleFavorite(note._id, Boolean(note.favorite))}
+                className={`grid size-8 place-items-center rounded-lg transition hover:bg-accent-soft ${
+                  note.favorite ? "text-accent" : "text-muted hover:text-accent"
+                }`}
+              >
+                <Heart size={16} fill={note.favorite ? "currentColor" : "none"} />
+              </button>
+            )}
+            {(onDuplicate || onTogglePinned || onTogglePin || onArchive || onDelete || onRestore) && (
+              <div className="relative">
+                <button
+                  type="button"
+                  aria-label="More note actions"
+                  aria-expanded={menuOpen}
+                  onClick={() => setMenuOpen((open) => !open)}
+                  className="grid size-8 place-items-center rounded-lg text-muted transition hover:bg-surface-muted hover:text-ink"
+                >
+                  <MoreHorizontal size={18} />
+                </button>
+                {menuOpen && (
+                  <div className="absolute right-0 top-9 z-20 w-48 rounded-xl border border-line bg-surface p-1.5 shadow-xl">
+                    {onTogglePinned && (
+                      <button
+                        type="button"
+                        onClick={() => menuAction(() => onTogglePinned(note._id, Boolean(note.pinned)))}
+                        className="flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-left text-sm text-ink hover:bg-surface-muted"
+                      >
+                        <Pin size={15} />
+                        {note.pinned ? "Unpin note" : "Pin note"}
+                      </button>
+                    )}
+                    {onTogglePin && (
+                      <button
+                        type="button"
+                        onClick={() => menuAction(() => onTogglePin(note._id, Boolean(note.pinEnabled)))}
+                        className="flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-left text-sm text-ink hover:bg-surface-muted"
+                      >
+                        <LockKeyhole size={15} />
+                        {note.pinEnabled ? "Remove PIN" : "Set PIN"}
+                      </button>
+                    )}
+                    {onDuplicate && (
+                      <button
+                        type="button"
+                        onClick={() => menuAction(() => onDuplicate(note._id))}
+                        className="flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-left text-sm text-ink hover:bg-surface-muted"
+                      >
+                        <Copy size={15} />
+                        Duplicate
+                      </button>
+                    )}
+                    {onArchive && !isInTrash && (
+                      <button
+                        type="button"
+                        onClick={() => menuAction(() => onArchive(note._id, Boolean(note.archived)))}
+                        className="flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-left text-sm text-ink hover:bg-surface-muted"
+                      >
+                        <Archive size={15} />
+                        {note.archived ? "Unarchive" : "Archive"}
+                      </button>
+                    )}
+                    {onRestore && isInTrash && (
+                      <button
+                        type="button"
+                        onClick={() => menuAction(() => onRestore(note._id))}
+                        className="flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-left text-sm text-ink hover:bg-surface-muted"
+                      >
+                        <RotateCcw size={15} />
+                        Restore
+                      </button>
+                    )}
+                    {onDelete && !isInTrash && (
+                      <>
+                        <div className="my-1 border-t border-line" />
+                        <button
+                          type="button"
+                          onClick={() => menuAction(() => onDelete(note._id))}
+                          className="flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-left text-sm text-danger hover:bg-surface-muted"
+                        >
+                          <Trash2 size={15} />
+                          Move to trash
+                        </button>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         </div>
 
-        <div className="flex items-center gap-2 text-xs text-gray-400">
-          <span>{new Date(note.updatedAt).toLocaleDateString()}</span>
-
-          {/* Trash Button */}
-              <button
-        onClick={(e) => {
-          e.stopPropagation()
-          onTogglePin?.(note._id)
-        }}
-        className="absolute top-3 right-3 p-2 rounded-full bg-white shadow-sm text-gray-400 hover:text-amber-600 hover:shadow-md opacity-0 group-hover:opacity-100 transition-all z-20"
-      >
-        <Pin size={16} />
-      </button>
-
+        <div className={`mt-4 flex min-w-0 items-center justify-between gap-3 ${view === "list" ? "sm:mt-0 sm:justify-end" : ""}`}>
+          <div className="flex min-w-0 flex-wrap gap-1.5">
+            {note.tags.slice(0, 3).map((tag) => (
+              <span
+                key={tag}
+                className="max-w-28 truncate rounded-md bg-surface-muted px-2 py-1 text-[11px] font-medium text-muted"
+              >
+                {tag}
+              </span>
+            ))}
+            {note.tags.length > 3 && (
+              <span className="rounded-md bg-surface-muted px-2 py-1 text-[11px] text-muted">
+                +{note.tags.length - 3}
+              </span>
+            )}
+          </div>
+          <time dateTime={note.updatedAt} className="shrink-0 text-xs tabular-nums text-muted">
+            {Number.isNaN(updatedAt.valueOf())
+              ? "Recently"
+              : updatedAt.toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+          </time>
         </div>
       </div>
-    </div>
+    </motion.article>
   )
 }
