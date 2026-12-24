@@ -2,6 +2,7 @@ import type { Response } from "express"
 import notesService from "../services/notes.service"
 import type { AuthRequest } from "../middlewares/auth.middleware"
 import logger from "../utils/logger"
+import { getCachedJson, setCachedJson, invalidateUserNoteCache } from "../services/cache.service"
 
 // export const listNotes = async (req: AuthRequest, res: Response) => {
 //   try {
@@ -60,8 +61,16 @@ export const listNotes = async (req: AuthRequest, res: Response) => {
         : "newest",
     };
 
+    const cacheKey = `notes:${req.user.id}:${Buffer.from(req.originalUrl).toString("base64url")}`
+    const cached = await getCachedJson(cacheKey)
+    if (cached) {
+      res.status(200).json(cached)
+      return
+    }
+
     // ✅ pass tags and q (search text) to your service
     const result = await notesService.listNotes(req.user.id, filters);
+    await setCachedJson(cacheKey, { success: true, ...result })
     res.status(200).json({ success: true, ...result });
   } catch (error: any) {
     logger.error("List notes error:", error);
@@ -96,6 +105,7 @@ export const createNote = async (req: AuthRequest, res: Response) => {
     }
 
     const note = await notesService.createNote(req.user.id, req.body)
+    await invalidateUserNoteCache(req.user.id)
     res.status(201).json({ success: true, note })
   } catch (error: any) {
     logger.error("Create note error:", error)
@@ -113,6 +123,7 @@ export const updateNote = async (req: AuthRequest, res: Response) => {
     }
 
     const note = await notesService.updateNote(req.params.id, req.user.id, req.body)
+    await invalidateUserNoteCache(req.user.id)
     res.status(200).json({ success: true, note })
   } catch (error: any) {
     logger.error("Update note error:", error)
@@ -130,6 +141,7 @@ export const archiveNote = async (req: AuthRequest, res: Response) => {
     }
 
     const note = await notesService.archiveNote(req.params.id, req.user.id, req.body.archived)
+    await invalidateUserNoteCache(req.user.id)
     res.status(200).json({ success: true, note })
   } catch (error: any) {
     logger.error("Archive note error:", error)
@@ -147,6 +159,7 @@ export const deleteNote = async (req: AuthRequest, res: Response) => {
     }
 
     await notesService.deleteNote(req.params.id, req.user.id)
+    await invalidateUserNoteCache(req.user.id)
     res.status(200).json({ success: true, message: "Note deleted" })
   } catch (error: any) {
     logger.error("Delete note error:", error)
@@ -164,6 +177,7 @@ export const restoreNote = async (req: AuthRequest, res: Response) => {
     }
 
     const note = await notesService.restoreNote(req.params.id, req.user.id)
+    await invalidateUserNoteCache(req.user.id)
     res.status(200).json({ success: true, note })
   } catch (error: any) {
     logger.error("Restore note error:", error)
@@ -185,6 +199,7 @@ export const setNotePinned = async (req: AuthRequest, res: Response) => {
     }
 
     const note = await notesService.setNotePinned(req.params.id, req.user.id, req.body.pinned)
+    await invalidateUserNoteCache(req.user.id)
     return res.status(200).json({ success: true, note })
   } catch (error: any) {
     logger.error("Update note pinned status error:", error)
@@ -206,6 +221,7 @@ export const setNoteFavorite = async (req: AuthRequest, res: Response) => {
     }
 
     const note = await notesService.setNoteFavorite(req.params.id, req.user.id, req.body.favorite)
+    await invalidateUserNoteCache(req.user.id)
     return res.status(200).json({ success: true, note })
   } catch (error: any) {
     logger.error("Update note favorite status error:", error)
@@ -223,6 +239,7 @@ export const duplicateNote = async (req: AuthRequest, res: Response) => {
     }
 
     const note = await notesService.duplicateNote(req.params.id, req.user.id)
+    await invalidateUserNoteCache(req.user.id)
     return res.status(201).json({ success: true, note })
   } catch (error: any) {
     logger.error("Duplicate note error:", error)
@@ -241,6 +258,7 @@ export const setNotePin = async (req: AuthRequest, res: Response) => {
     const note = await notesService.setNotePin(req.params.id, req.user.id, pinCode, enable)
     const noteResponse = note.toObject()
     delete noteResponse.pinCode
+    await invalidateUserNoteCache(req.user.id)
 
     res.status(200).json({ success: true, note: noteResponse })
   } catch (error: any) {
