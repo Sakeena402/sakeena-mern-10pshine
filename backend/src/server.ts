@@ -8,7 +8,15 @@ import logger from "./utils/logger"
 
 
 const PORT = process.env.PORT || 4000
-const MONGO_URI = process.env.MONGO_URI || ""
+const buildMongoUri = (): string => {
+  const { MONGO_HOST, MONGO_DATABASE, MONGO_USERNAME, MONGO_PASSWORD } = process.env
+  if (!MONGO_HOST || !MONGO_DATABASE || !MONGO_USERNAME || !MONGO_PASSWORD) return ""
+
+  const port = process.env.MONGO_PORT || "27017"
+  const authSource = process.env.MONGO_AUTH_SOURCE || "admin"
+  return `mongodb://${encodeURIComponent(MONGO_USERNAME)}:${encodeURIComponent(MONGO_PASSWORD)}@${MONGO_HOST}:${port}/${encodeURIComponent(MONGO_DATABASE)}?authSource=${encodeURIComponent(authSource)}`
+}
+const MONGO_URI = process.env.MONGO_URI || buildMongoUri()
 
 // Start server
 const startServer = async () => {
