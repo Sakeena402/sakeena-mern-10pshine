@@ -16,7 +16,7 @@ retry() {
     fi
     echo "Waiting for ${description} (${attempt}/${MAX_ATTEMPTS})..."
     sleep 2
-    ((attempt++))
+    attempt=$((attempt + 1))
   done
   echo "FAIL: ${description}" >&2
   return 1
@@ -42,7 +42,7 @@ check_health() {
 
 check_mongodb() {
   docker compose -f "${COMPOSE_FILE}" exec -T mongodb \
-    sh -lc 'mongosh --quiet "mongodb://$MONGO_INITDB_ROOT_USERNAME:$MONGO_INITDB_ROOT_PASSWORD@127.0.0.1:27017/admin" --eval "db.adminCommand(\"ping\").ok"' |
+    sh -lc 'mongosh --quiet --host 127.0.0.1 --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --eval "db.adminCommand(\"ping\").ok"' |
     grep -q '1'
 }
 

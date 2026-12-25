@@ -6,3 +6,6 @@
 **/.env
 *.log
 coverage
+.env.*
+backend/.env
+frontend/.env

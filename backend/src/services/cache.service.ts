@@ -5,8 +5,16 @@ const redisUrl = process.env.REDIS_URL
 
 let client: RedisClientType | null = null
 
-if (redisUrl) {
-  client = createClient({ url: redisUrl })
+if (redisUrl || process.env.REDIS_HOST) {
+  client = redisUrl
+    ? createClient({ url: redisUrl })
+    : createClient({
+        socket: {
+          host: process.env.REDIS_HOST,
+          port: Number(process.env.REDIS_PORT || 6379),
+        },
+        password: process.env.REDIS_PASSWORD,
+      })
   client.on("error", (error) => logger.error({ err: error }, "Redis client error"))
   client.connect().catch((error) => logger.error({ err: error }, "Redis connection failed"))
 }
