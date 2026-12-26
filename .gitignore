@@ -10,3 +10,8 @@ build/
 config.bat
 *.env
 .env.*
+
+DEVOPS-GUIDE.md
+
+commands
+commands.md

@@ -1,5 +1,7 @@
 pipeline {
-  agent any
+  agent {
+    label 'docker-linux'
+  }
 
   options {
     timestamps()
@@ -8,12 +10,14 @@ pipeline {
 
   environment {
     COMPOSE_DOCKER_CLI_BUILD = '1'
+    APP_ENV_FILE = credentials('notepad-compose-env')
   }
 
   stages {
     stage('Checkout') {
       steps {
         checkout scm
+        sh 'install -m 600 "$APP_ENV_FILE" .env'
       }
     }
 
@@ -72,6 +76,9 @@ pipeline {
     }
     failure {
       sh 'docker compose ps || true; docker compose logs --tail=200 || true'
+    }
+    always {
+      sh 'rm -f .env'
     }
   }
 }
