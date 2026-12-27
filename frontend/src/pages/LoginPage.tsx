@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import AuthShell from "../components/AuthShell"
 import Button from "../components/Button"
+import PasswordInput from "../components/PasswordInput"
 import Input from "../components/Input"
 import { useAuth } from "../hooks/useAuth"
 
@@ -58,9 +59,8 @@ export default function LoginPage() {
           required
         />
         <div>
-          <Input
+          <PasswordInput
             label="Password"
-            type="password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             placeholder="Enter your password"
