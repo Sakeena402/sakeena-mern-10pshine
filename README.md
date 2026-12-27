@@ -2,6 +2,8 @@
 
 This repository keeps the existing React, Express, Mongoose, authentication, and notes functionality. Docker runs the application through exactly four Compose services:
 
+See [DEVOPS-GUIDE.md](./DEVOPS-GUIDE.md) for the full CI/CD walkthrough, exact commands, Jenkins configuration, and a presentation checklist.
+
 | Service | Responsibility |
 |---|---|
 | `nginx` | Public entry point on port `8081`; serves the frontend and proxies `/api` and `/health` to the web service |
@@ -61,19 +63,9 @@ Redis caches the existing authenticated notes-list response for 60 seconds. Keys
 4. Use Docker Desktop with Linux containers and expose the Docker CLI to Jenkins.
 5. Add Jenkins credentials for GitHub under **Manage Jenkins > Credentials**.
 
-### Jenkins in Docker
+### Jenkins in Docker or on Windows
 
-Mount the Docker CLI or socket only if the Jenkins container is permitted to control Docker:
-
-```powershell
-docker run -d --name jenkins `
-  -p 8080:8080 -p 50000:50000 `
-  -v jenkins_home:C:\ProgramData\Jenkins\.jenkins `
-  -v \\.\pipe\docker_engine:\\.\pipe\docker_engine `
-  jenkins/jenkins:lts-jdk17
-```
-
-Docker Desktop socket mapping varies by Jenkins container image. If socket access is unavailable, run Jenkins natively or give Jenkins an isolated Docker host/build agent. The Jenkins user must have Docker CLI and Compose access; native Jenkins may require service credentials and Docker Desktop access.
+The provided Jenkinsfile uses Linux `sh` steps and requires a Jenkins agent labeled `docker-linux`, with Node.js/npm, Bash, curl, Docker CLI, Compose v2, and permission to use a Docker daemon. A native Windows Jenkins agent cannot execute these `sh` steps as written. Jenkins on Windows can still orchestrate the pipeline by assigning a Linux Docker-capable build agent. Docker access is not automatic; configure and verify the agent's Docker context before running a deployment.
 
 Required plugins:
 
@@ -90,7 +82,7 @@ Required plugins:
 2. Set SCM to the existing GitHub repository.
 3. Select the `feature-3` branch or the branch you want Jenkins to deploy.
 4. Set the script path to `Jenkinsfile`.
-5. Add a Jenkins secret `.env` file or store Compose variables as Jenkins credentials. Jenkins deployment requires a root `.env` before Compose starts.
+5. Add the Compose `.env` as a Jenkins **Secret file** credential with ID `notepad-compose-env`. The pipeline copies it into the workspace for Compose and deletes that workspace copy at the end.
 6. Build manually once to verify Docker access.
 
 The pipeline performs checkout, dependency installation, frontend lint/build, backend TypeScript build, Docker image build, Compose deployment, and smoke tests.

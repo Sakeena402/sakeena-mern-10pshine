@@ -9,3 +9,6 @@ coverage
 .env.*
 backend/.env
 frontend/.env
+
+commands
+commands.md
