@@ -1,0 +1,51 @@
+docker compose up -d --build
+docker compose ps
+Invoke-RestMethod http://localhost:8081/health
+
+
+
+
+
+
+
+
+docker compose logs nginx
+docker compose logs web
+docker compose logs mongodb
+docker compose logs redis
+
+
+
+
+
+
+
+
+# Check running services
+docker compose ps
+
+# See logs
+docker compose logs -f
+
+# Stop containers
+docker compose down
+
+# Start again
+docker compose up -d
+
+# Rebuild and restart
+docker compose up -d --build
+
+docker compose exec mongodb mongosh -u sakeenaf315 --authenticationDatabase admin
+
+docker compose exec redis sh -lc 'redis-cli -a "kp_at%262XsH6Ttk9kp_at%262XsH6Ttk9" PING'
+
+
+docker exec jenkins cat /var/jenkins_home/secrets/initialAdminPassword
+
+cd C:\jenkins-agent
+
+docker run --rm my-jenkins-agent docker --version
+
+docker exec -it jenkins-agent bash
+
