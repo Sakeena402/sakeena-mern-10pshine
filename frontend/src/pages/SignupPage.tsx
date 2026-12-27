@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import AuthShell from "../components/AuthShell"
 import Button from "../components/Button"
+import PasswordInput from "../components/PasswordInput"
 import Input from "../components/Input"
 import { useAuth } from "../hooks/useAuth"
 
@@ -75,9 +76,8 @@ export default function SignupPage() {
           autoComplete="email"
           required
         />
-        <Input
+        <PasswordInput
           label="Password"
-          type="password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           placeholder="At least 6 characters"
@@ -85,9 +85,8 @@ export default function SignupPage() {
           minLength={6}
           required
         />
-        <Input
+        <PasswordInput
           label="Confirm password"
-          type="password"
           value={confirmPassword}
           onChange={(event) => setConfirmPassword(event.target.value)}
           placeholder="Re-enter your password"
